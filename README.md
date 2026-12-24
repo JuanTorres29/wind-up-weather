@@ -49,7 +49,7 @@ src/ui       the page: strip, comb, crank, sky
 tests        the rules above, checked on thousands of invented days
 ```
 
-No recorded sound is used. A tooth is a bar held at one end, so its overtones lie 6.27 and 17.55 times above the note: that is the glassy ring of a music box.
+No recorded sound is used. A tooth is a bar held at one end, so its overtones lie 6.27 and 17.55 times above the note: that is the glassy ring of a music box. How loud they are and how long they ring were set beside six [recordings of real boxes](https://commons.wikimedia.org/wiki/Category:Audio_files_of_music_boxes) on Wikimedia Commons.
 
 ### Run it
 
