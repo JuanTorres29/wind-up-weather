@@ -7,13 +7,16 @@ import { longDate, MONTHS } from '../text/words.ts';
 
 interface Props {
   shown: Request;
+  moon: boolean;
   busy: boolean;
   problem: string;
-  onPunch(place: Place, date: string): void;
+  /** `null` is the Moon. */
+  onPunch(place: Place | null, date: string): void;
   onProblem(text: string): void;
 }
 
 const full = (place: Place) => [place.name, place.region].filter(Boolean).join(', ');
+const isMoon = (text: string) => /^the moon$/i.test(text.trim());
 const two = (value: number) => String(value).padStart(2, '0');
 
 /** Yesterday, by the clock of the place. */
@@ -22,7 +25,7 @@ function lastDay(place: Place): string {
   return addDays(`${year}-${two(month)}-${two(day)}`, -1);
 }
 
-export function DayForm({ shown, busy, problem, onPunch, onProblem }: Props) {
+export function DayForm({ shown, moon, busy, problem, onPunch, onProblem }: Props) {
   const id = useId();
   const [year, month, day] = parseDate(shown.date);
   const [text, setText] = useState(full(shown.place));
@@ -35,15 +38,15 @@ export function DayForm({ shown, busy, problem, onPunch, onProblem }: Props) {
 
   // Another day arrived, from a link or from the list below.
   useEffect(() => {
-    const [y, m, d] = parseDate(shown.date);
-    setText(full(shown.place));
-    setPlace(shown.place);
+    const [y, m, d] = parseDate(moon ? '1969-07-20' : shown.date);
+    setText(moon ? 'The Moon' : full(shown.place));
+    setPlace(moon ? null : shown.place);
     setWhen({ day: String(d), month: String(m), year: String(y) });
     setOpen(false);
-  }, [shown]);
+  }, [shown, moon]);
 
   useEffect(() => {
-    if (place || text.trim().length < 2) { setOptions([]); return; }
+    if (place || isMoon(text) || text.trim().length < 2) { setOptions([]); return; }
     const control = new AbortController();
     const timer = setTimeout(() => {
       // The service knows towns, not "town, region": ask for the town.
@@ -72,6 +75,7 @@ export function DayForm({ shown, busy, problem, onPunch, onProblem }: Props) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    if (isMoon(text)) { onPunch(null, ''); return; }
     const date = `${when.year.trim().padStart(4, '0')}-${two(Number(when.month))}-${two(Number(when.day))}`;
     if (!isRealDate(date)) { onProblem(`${when.day || 'That day'} ${MONTHS[Number(when.month) - 1]} ${when.year} is not on the calendar.`); return; }
     if (date < FIRST_DAY) { onProblem(`The weather archive starts on ${longDate(FIRST_DAY)}.`); return; }

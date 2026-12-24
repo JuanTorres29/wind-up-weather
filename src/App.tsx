@@ -96,8 +96,8 @@ export function App() {
   const write = (note: string) => { setShown({ request: { ...request, note }, day }); keep(note, box); };
   const fit = (id: BoxId) => { setBox(id); keep(request.note, id); };
 
-  const punch = (place: Place, date: string) => {
-    const hash = toLink({ place, date, note: '' }, box);
+  const punch = (place: Place | null, date: string) => {
+    const hash = place ? toLink({ place, date, note: '' }, box) : MOON;
     if (hash === window.location.hash) void read();
     else window.location.hash = hash;
   };
@@ -113,7 +113,7 @@ export function App() {
           ))}
         </fieldset>
         <p className="top-line">Any day since 1940, as a paper strip for a hand-cranked music box.</p>
-        <DayForm shown={request} busy={busy} problem={problem} onPunch={punch} onProblem={setProblem} />
+        <DayForm shown={request} moon={!day} busy={busy} problem={problem} onPunch={punch} onProblem={setProblem} />
       </header>
       <main>
         <Machine strip={strip} day={day} unit={unit} note={request.note} link={day ? toLink(request, box) : MOON} eager={eager} onOwnDay={() => document.querySelector<HTMLInputElement>('.ask input')?.focus()} />
