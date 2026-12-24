@@ -1,6 +1,6 @@
-import { DAY_SLOTS, SLOTS_PER_HOUR, type Strip } from '../engine/arrange.ts';
+import { DAY_SLOTS, dice, SLOTS_PER_HOUR, type Strip } from '../engine/arrange.ts';
 import { BOXES, type Box } from '../engine/boxes.ts';
-import { pluck, woodenBox } from './comb.ts';
+import { pluck, roundOff, woodenBox } from './comb.ts';
 
 /** Beats a minute at an easy turn of the crank. People turn a real one 120 to 180 times a minute. */
 export const EASY_TEMPO = 66;
@@ -8,6 +8,9 @@ export const slotsPerSecond = (tempo: number) => (tempo / 60) * SLOTS_PER_HOUR;
 
 /** Every sound is worked out at this rate; the browser fits it to its own. */
 const RATE = 44_100;
+/** Set so that at an easy pace `roundOff` touches no more than an instant here and there. */
+const LEVEL = 1.3;
+const REACH = 8;
 const teeth = new Map<number, AudioBuffer>();
 
 function toothOf(midi: number): AudioBuffer {
@@ -41,15 +44,14 @@ export class Comb {
   private readonly ringing = new Map<number, GainNode>();
   private readonly context: BaseAudioContext;
   private readonly box: Box;
+  /** No two wheels sit at quite the same angle, so teeth plucked together sound a hair apart. In seconds. */
+  private readonly late: number[];
 
   constructor(context: BaseAudioContext, box: Box, output: AudioNode = context.destination) {
     this.context = context;
     this.box = box;
+    this.late = box.teeth.map((tooth) => 0.009 * dice(`wheel ${tooth.midi}`)());
     this.input = context.createGain();
-    const dry = context.createGain();
-    const wet = context.createGain();
-    dry.gain.value = 0.8;
-    wet.gain.value = 0.5;
     const wood = context.createConvolver();
     wood.normalize = false;
     const [left, right] = woodenBox(context.sampleRate);
@@ -57,20 +59,20 @@ export class Comb {
     answer.copyToChannel(left, 0);
     answer.copyToChannel(right, 1);
     wood.buffer = answer;
-    // Many teeth at once must not clip.
-    const limit = context.createDynamicsCompressor();
-    limit.threshold.value = -9;
-    limit.ratio.value = 6;
-    limit.attack.value = 0.002;
-    limit.release.value = 0.12;
-    this.input.connect(dry).connect(limit);
-    this.input.connect(wood).connect(wet).connect(limit);
-    limit.connect(output);
+    // A shaper reads its curve from -1 to 1, so the sound goes in divided by the reach of the curve.
+    const level = context.createGain();
+    level.gain.value = LEVEL / REACH;
+    const top = context.createWaveShaper();
+    top.curve = Float32Array.from({ length: 4097 }, (_, i) => roundOff((i / 2048 - 1) * REACH));
+    this.input.connect(level);
+    this.input.connect(wood).connect(level);
+    level.connect(top).connect(output);
   }
 
-  strike(line: number, when: number) {
+  strike(line: number, passes: number) {
     const tooth = this.box.teeth[line];
     if (!tooth) return;
+    const when = passes + this.late[line]!;
     // The next pin stops the tooth an instant before it lifts it again.
     const before = this.ringing.get(line);
     if (before) before.gain.setTargetAtTime(0, Math.max(0, when - 0.012), 0.003);

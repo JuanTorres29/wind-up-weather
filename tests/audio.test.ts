@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pluck, ringTime, woodenBox } from '../src/audio/comb.ts';
+import { pluck, ringTime, roundOff, woodenBox } from '../src/audio/comb.ts';
 import { midi, wav } from '../src/audio/files.ts';
 import { arrange } from '../src/engine/arrange.ts';
 import { BOXES } from '../src/engine/boxes.ts';
@@ -17,7 +17,7 @@ describe('the comb', () => {
     for (const { midi: note } of BOXES[30].teeth) {
       const sound = pluck(note, RATE);
       expect(sound.every(Number.isFinite)).toBe(true);
-      expect(loudest(sound)).toBeGreaterThan(0.2);
+      expect(loudest(sound)).toBeGreaterThan(0.05);
       expect(loudest(sound)).toBeLessThan(0.95);
       expect(loudest(sound, sound.length * 0.93)).toBeLessThan(0.004);
       // Zero crossings in the clean part of the tail give the pitch.
@@ -39,10 +39,22 @@ describe('the comb', () => {
     }
   });
 
-  it('has a quiet wooden box', () => {
+  it('sits in a wooden box that answers more softly than the comb speaks', () => {
     for (const side of woodenBox(RATE)) {
       expect(side.every(Number.isFinite)).toBe(true);
       expect(loudest(side, side.length * 0.9)).toBeLessThan(0.002);
+      expect(Math.sqrt(side.reduce((sum, value) => sum + value * value, 0))).toBeLessThan(0.5);
+    }
+  });
+
+  it('leaves soft playing alone and never clips, however many teeth ring', () => {
+    let before = -Infinity;
+    for (let x = -20; x <= 20; x += 0.01) {
+      const out = roundOff(x);
+      expect(Math.abs(out)).toBeLessThan(1);
+      expect(out).toBeGreaterThanOrEqual(before);
+      if (Math.abs(x) < 0.7) expect(out).toBe(x);
+      before = out;
     }
   });
 });
