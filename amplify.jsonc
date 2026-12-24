@@ -1,0 +1,9 @@
+{
+  // A static site: no server, no database and no secrets.
+  "name": "wind-up-weather",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  }
+}
