@@ -3,20 +3,23 @@ import { EXAMPLES } from '../data/days.ts';
 import { MOON, toLink } from '../data/link.ts';
 import type { Day } from '../engine/weather.ts';
 import { longDate } from '../text/words.ts';
-import { useWidth } from './hooks.ts';
+import { prefersStill, useWidth } from './hooks.ts';
 import { paintSky } from './sky.ts';
 
 /** Days to start with, one sky under the other, with the hours in line. */
-export function Days({ days, shown }: { days: Day[]; shown: Day | null }) {
-  const list = useRef<HTMLUListElement>(null);
+export function Days({ days, shown, onPick }: { days: Day[]; shown: Day | null; onPick(): void }) {
+  const pick = (current: boolean) => () => {
+    if (!current) onPick();
+    window.scrollTo({ top: 0, behavior: prefersStill() ? 'auto' : 'smooth' });
+  };
   return (
     <section className="part" aria-labelledby="days">
       <h2 id="days">Days worth hearing</h2>
       <p className="lead">Each band is one sky from midnight to midnight, painted from the hours of that day.</p>
-      <ul className="days" ref={list}>
+      <ul className="days">
         {days.map((day, i) => (
           <li key={day.date + day.place.name}>
-            <a href={toLink({ place: day.place, date: day.date, note: '' })} aria-current={shown === day || undefined} onClick={toTop}>
+            <a href={toLink({ place: day.place, date: day.date, note: '' })} aria-current={shown === day || undefined} onClick={pick(shown === day)}>
               <span className="days-name"><b>{day.place.name}</b> {longDate(day.date)}</span>
               <Ribbon day={day} />
               <span className="days-story">{EXAMPLES[i]!.story}</span>
@@ -24,7 +27,7 @@ export function Days({ days, shown }: { days: Day[]; shown: Day | null }) {
           </li>
         ))}
         <li>
-          <a href={MOON} aria-current={shown === null || undefined} onClick={toTop}>
+          <a href={MOON} aria-current={shown === null || undefined} onClick={pick(shown === null)}>
             <span className="days-name"><b>The Moon</b> 20 July 1969</span>
             <Ribbon day={null} />
             <span className="days-story">No air, no weather, no tune. The strip comes out blank.</span>
@@ -34,8 +37,6 @@ export function Days({ days, shown }: { days: Day[]; shown: Day | null }) {
     </section>
   );
 }
-
-const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
 function Ribbon({ day }: { day: Day | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);

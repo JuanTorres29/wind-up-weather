@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { EASY_TEMPO, slotsPerSecond, speaker } from '../audio/player.ts';
 import { SLOTS_PER_HOUR, type Strip } from '../engine/arrange.ts';
 import type { Day } from '../engine/weather.ts';
@@ -17,10 +17,12 @@ interface Props {
   note: string;
   /** The address of this day, from the # on. */
   link: string;
+  /** Play the next strip as soon as it is in. */
+  eager: RefObject<boolean>;
   onOwnDay(): void;
 }
 
-export function Machine({ strip, day, unit, note, link, onOwnDay }: Props) {
+export function Machine({ strip, day, unit, note, link, eager, onOwnDay }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const belt = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
@@ -71,6 +73,8 @@ export function Machine({ strip, day, unit, note, link, onOwnDay }: Props) {
     return () => document.removeEventListener('visibilitychange', hide);
   }, [movement]);
 
+  const stop = useCallback(() => movement.stop(), [movement]);
+
   // A new strip feeds in from the right, turning the crank as it comes.
   const fed = useRef<Strip | null>(null);
   useLayoutEffect(() => {
@@ -82,8 +86,11 @@ export function Machine({ strip, day, unit, note, link, onOwnDay }: Props) {
       return;
     }
     fed.current = strip;
-    movement.load(strip.holes, live.current.still ? 0 : (width - tip) / slotPx + 2);
-  }, [movement, strip, width, tip, slotPx]);
+    const play = eager.current;
+    eager.current = false;
+    if (play) { takeTurn(stop); setTouched(true); }
+    movement.load(strip.holes, live.current.still ? 0 : (width - tip) / slotPx + 2, play);
+  }, [movement, strip, width, tip, slotPx, eager, stop]);
 
   const skyWidth = Math.ceil(END * slotPx + width + 40);
   useEffect(() => {
@@ -92,7 +99,6 @@ export function Machine({ strip, day, unit, note, link, onOwnDay }: Props) {
     paintSky(sky.current, day, { width: skyWidth, height, from: -tip / size, hour: size });
   }, [day, width, height, skyWidth, tip, slotPx]);
 
-  const stop = useCallback(() => movement.stop(), [movement]);
   const begin = () => { takeTurn(stop); setTouched(true); speaker.wake(); };
   const toggle = () => {
     if (movement.turning) { movement.stop(); return; }

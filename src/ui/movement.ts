@@ -27,6 +27,7 @@ export class Movement {
   private since = 0;
   private start = 0;
   private holes: Hole[] = [];
+  private playNext = false;
   private readonly listener: Listener;
   private readonly pace: number;
 
@@ -37,17 +38,19 @@ export class Movement {
 
   get turning() { return this.mode === 'auto'; }
 
-  /** Puts in another strip. */
-  load(holes: Hole[], feed: number) {
+  /** Puts in another strip, and plays it as soon as it is in place if asked to. */
+  load(holes: Hole[], feed: number, play = false) {
     this.set('rest');
     this.holes = holes;
     this.velocity = 0;
+    this.playNext = play;
     if (feed > 0) {
       this.start = -feed;
       this.place(-feed);
       this.set('feed');
     } else {
       this.place(0);
+      if (play) this.play();
     }
   }
 
@@ -145,6 +148,9 @@ export class Movement {
     }
     this.before = now;
     this.place(to);
-    if (settled || (to === END && this.mode !== 'hand')) this.halt();
+    if (!settled && (to !== END || this.mode === 'hand')) return;
+    const next = this.mode === 'feed' && this.playNext;
+    this.halt();
+    if (next) this.play();
   };
 }

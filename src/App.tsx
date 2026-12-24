@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { warmUp } from './audio/player.ts';
+import { speaker, warmUp } from './audio/player.ts';
 import { EXAMPLES } from './data/days.ts';
 import saved from './data/examples.json';
 import { fromLink, MOON, toLink, type Request } from './data/link.ts';
@@ -39,6 +39,7 @@ export function App() {
   const [problem, setProblem] = useState('');
   const [said, setSaid] = useState('');
   const control = useRef<AbortController>(null);
+  const eager = useRef(false);
 
   useEffect(warmUp, []);
 
@@ -115,9 +116,9 @@ export function App() {
         <DayForm shown={request} busy={busy} problem={problem} onPunch={punch} onProblem={setProblem} />
       </header>
       <main>
-        <Machine strip={strip} day={day} unit={unit} note={request.note} link={day ? toLink(request, box) : MOON} onOwnDay={() => document.querySelector<HTMLInputElement>('.ask input')?.focus()} />
+        <Machine strip={strip} day={day} unit={unit} note={request.note} link={day ? toLink(request, box) : MOON} eager={eager} onOwnDay={() => document.querySelector<HTMLInputElement>('.ask input')?.focus()} />
         {day && <Voices strip={strip} day={day} unit={unit} />}
-        <Days days={DAYS} shown={day} />
+        <Days days={DAYS} shown={day} onPick={() => { speaker.wake(); eager.current = true; }} />
         {day && <Make strip={strip} day={day} box={box} onBox={fit} rest={rest} onRest={setRest} note={request.note} onNote={write} />}
         {day && <section className="part part-flat"><Numbers day={day} strip={strip} unit={unit} /></section>}
       </main>

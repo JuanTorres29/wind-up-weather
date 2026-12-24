@@ -16,8 +16,10 @@ export function Sources() {
         </p>
         <p>
           The measures of the strips come from two open-source projects, <a href="https://github.com/simon-budig/lamusica">lamusica</a> and{' '}
-          <a href="https://github.com/orsinium-labs/punchline">punchline</a>. Sara Bouchard made a{' '}
-          <a href="https://graphicarts.princeton.edu/2018/12/04/audio-weather">Weather Box</a> before this one, by hand, as a work of art.
+          <a href="https://github.com/orsinium-labs/punchline">punchline</a>. The artist Sara Bouchard got here first, by hand: her{' '}
+          <a href="https://graphicarts.princeton.edu/2018/12/04/audio-weather/">Weather Box</a> plays twelve punched scores, each with a month of weather in Central Park.
+        </p>
+        <p>
           Place names come from GeoNames. Contains modified Copernicus Climate Change Service information; neither the European Commission
           nor ECMWF is responsible for the use made of it here.
         </p>

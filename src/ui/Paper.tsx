@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { DAY_SLOTS, SLOTS_PER_HOUR, type Strip } from '../engine/arrange.ts';
+import { SLOTS_PER_HOUR, type Strip } from '../engine/arrange.ts';
 import { lineY } from '../engine/boxes.ts';
 import type { Day } from '../engine/weather.ts';
 import { clockAt, inUnit, longDate, type Unit } from '../text/words.ts';
@@ -91,7 +91,6 @@ export const Paper = memo(function Paper({ strip, day, mm, unit, note }: Props) 
         const cy = lineY(box, hole.line);
         return `M${cx - radius} ${cy}A${radius} ${radius} 0 0 1 ${cx + radius} ${cy}A${radius} ${radius * 0.66} 0 0 0 ${cx - radius} ${cy}Z`;
       }).join('')} />
-      <title>{`${DAY_SLOTS} steps, ${holes.length} holes`}</title>
     </svg>
   );
 });
