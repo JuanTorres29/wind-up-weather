@@ -50,6 +50,7 @@ input, select, button { font: inherit; color: inherit; }
 .button:hover { background: var(--ink); color: #fff; }
 .button-main { background: var(--ink); color: #fff; }
 .button-main:hover { background: #2a3670; border-color: #2a3670; }
+.textual { padding: 0; border: 0; background: none; color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: var(--chart); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .button[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
 
 /* Top: what it is, and the day to punch */
@@ -64,7 +65,7 @@ input, select, button { font: inherit; color: inherit; }
   padding: 26px var(--side) 22px;
 }
 .top h1 { font-size: clamp(2.1rem, 4.4vw, 3.25rem); font-weight: 700; letter-spacing: -0.015em; }
-.top h1 + p { margin-top: 6px; color: var(--soft); }
+.top-line { grid-column: 1 / -1; margin-top: -14px; color: var(--soft); }
 
 .units { display: flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
 .units label { position: relative; cursor: pointer; }
@@ -144,19 +145,29 @@ input, select, button { font: inherit; color: inherit; }
 .crank-path { fill: none; stroke: rgb(23 32 74 / 34%); stroke-width: 2; stroke-dasharray: 0.1 6.8; stroke-linecap: round; }
 
 .told { padding-top: 26px; }
-.reading { max-width: 27em; min-height: 2.5em; font-size: clamp(1.45rem, 2.5vw, 2.05rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; text-wrap: pretty; }
-.told-row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 14px; }
-.hint { flex: 1 1 16em; max-width: 44em; font-size: 1.0625rem; line-height: 1.45; color: var(--soft); }
+.reading { max-width: 27em; min-height: 2.5em; font-size: clamp(1.4rem, 2.2vw, 1.85rem); font-weight: 600; line-height: 1.28; letter-spacing: -0.005em; text-wrap: pretty; }
+.told-row { display: flex; flex-wrap: wrap; gap: 12px 12px; align-items: center; margin-top: 14px; }
+.told-row .button { min-width: 9.6em; }
+.hint { max-width: 44em; margin-top: 12px; font-size: 1.0625rem; line-height: 1.45; color: var(--soft); }
 
 @media (max-width: 760px) {
   .top { padding-top: 18px; gap: 14px 16px; }
+  .top-line { margin-top: -8px; }
   .ask > * { flex: 1 1 100%; max-width: none; }
   .ask-date { grid-template-columns: 62px 1fr 88px; }
   .bench { padding: 0 var(--side); }
   .crank { top: 62px; }
   .told { display: flex; flex-direction: column; padding-top: 0; }
-  .told-row { min-height: 178px; margin: 0; padding-left: calc(var(--tip) + 100px - var(--side)); align-content: center; order: -1; }
-  .reading { min-height: 5em; }
+  .told-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; min-height: 176px; margin: 0; padding-left: calc(var(--tip) + 92px - var(--side)); order: -1; }
+  .told-row .button { min-width: 0; padding-inline: 0.6em; }
+  .reading { min-height: 3.84em; }
+  .hint { min-height: 4.35em; }
+}
+
+@media (max-height: 829px) and (min-width: 761px) {
+  .top { padding-top: 16px; padding-bottom: 16px; gap: 14px 32px; }
+  .top h1 { font-size: 2.4rem; }
+  .told { padding-top: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

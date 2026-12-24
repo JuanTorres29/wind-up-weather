@@ -66,7 +66,7 @@ export function Make({ strip, day, box, onBox, rest, onRest, note, onNote }: Pro
         <h2 id="make">Play it on a real one</h2>
         <p className="lead">
           Music boxes that read paper strips are sold as kits with 15, 20 or 30 teeth, a crank and a punch.
-          The strip below is drawn at true size for yours.
+          The strip is drawn at true size for yours.
         </p>
         <fieldset className="choice">
           <legend>Teeth on your box</legend>
@@ -90,7 +90,7 @@ export function Make({ strip, day, box, onBox, rest, onRest, note, onNote }: Pro
         </label>
         <div className="saves">
           <button type="button" className="button button-main" onClick={savePdf}>{working === 'PDF' ? 'Drawing…' : 'Download the strip (PDF)'}</button>
-          <button type="button" className="button" onClick={saveCut}>SVG for a cutting machine</button>
+          <button type="button" className="button" onClick={saveCut}>Cutting file (SVG)</button>
           <button type="button" className="button" onClick={saveSound}>{working === 'sound' ? 'Playing it…' : 'Sound (WAV)'}</button>
           <button type="button" className="button" onClick={saveMidi}>MIDI</button>
         </div>

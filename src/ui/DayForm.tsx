@@ -120,7 +120,7 @@ export function DayForm({ shown, busy, problem, onPunch, onProblem }: Props) {
         </select>
         <input aria-label="Year" inputMode="numeric" maxLength={4} size={4} value={when.year} onChange={(event) => setWhen({ ...when, year: event.target.value.replace(/\D/g, '') })} onFocus={(event) => event.target.select()} />
       </fieldset>
-      <button type="submit" className="button button-main" aria-disabled={busy}>{busy ? 'Punching…' : 'Punch this day'}</button>
+      <button type="submit" className="button" aria-disabled={busy}>{busy ? 'Punching…' : 'Punch this day'}</button>
       <p className="ask-problem" role="alert">{problem}</p>
     </form>
   );

@@ -56,8 +56,8 @@ function noise(seed: string) {
     const sv = v * v * (3 - 2 * v);
     return mix(mix(at(left, top), at(left + 1, top), su), mix(at(left, top + 1), at(left + 1, top + 1), su), sv);
   };
-  return (x: number, y: number) => single(x, y) * 0.5 + single(x * 2.1 + 17, y * 2.1 + 9) * 0.27
-    + single(x * 4.3 + 41, y * 4.3 + 23) * 0.15 + single(x * 8.9 + 5, y * 8.9 + 61) * 0.08;
+  return (x: number, y: number) => single(x, y) * 0.52 + single(x * 2.1 + 17, y * 2.1 + 9) * 0.29
+    + single(x * 4.3 + 41, y * 4.3 + 23) * 0.13 + single(x * 8.9 + 5, y * 8.9 + 61) * 0.06;
 }
 
 export interface View {
@@ -87,14 +87,14 @@ export function paintSky(canvas: HTMLCanvasElement, day: Day | null, view: View)
   const { latitude, longitude } = day.place;
   const sun = (hour: number) => sunAltitude(day.start + hour * 3_600_000, latitude, longitude);
   /** Between the middles of two hours, a value slides from one to the other. */
-  const slide = (pick: 'cloud' | 'wind') => (hour: number) => {
+  const slide = (pick: 'cloud' | 'wind' | 'rain') => (hour: number) => {
     const at = Math.max(0, Math.min(23, hour - 0.5));
     const low = Math.floor(at);
     return mix(day.hours[low]![pick], day.hours[Math.min(23, low + 1)]![pick], at - low);
   };
   const cloud = slide('cloud');
   const wind = slide('wind');
-  const during = (hour: number) => (hour >= 0 && hour < 24 ? day.hours[Math.floor(hour)]! : null);
+  const rainfall = slide('rain');
   const seed = `${day.date} ${latitude.toFixed(1)}`;
   const field = noise(`sky ${seed}`);
 
@@ -108,13 +108,12 @@ export function paintSky(canvas: HTMLCanvasElement, day: Day | null, view: View)
   const image = brush.createImageData(wide, high);
   const pixels = image.data;
   const cover = new Float32Array(wide * high);
-  const scale = Math.max(0.35, Math.min(1, view.height / 420));
+  const scale = Math.max(0.5, Math.min(1, view.height / 420));
   for (let x = 0; x < wide; x++) {
     const hour = view.from + (x * 2) / view.hour;
     const altitude = sun(hour);
     const clouds = cloud(hour) / 100;
-    const now = during(hour);
-    const heavy = now ? Math.min(1, Math.sqrt(now.rain / 14)) : 0;
+    const heavy = Math.min(1, Math.sqrt(rainfall(hour) / 14));
     const daylight = smooth(-9, 8, altitude);
     const dusk = smooth(-12, 0, altitude) * (1 - smooth(1, 16, altitude));
     const clear = light(altitude);
@@ -123,8 +122,11 @@ export function paintSky(canvas: HTMLCanvasElement, day: Day | null, view: View)
     const horizon = blend(clear.horizon, blend(GREY_NIGHT.horizon, GREY_DAY.horizon, daylight), grey * 0.9);
     let lit = blend(CLOUD_NIGHT.lit, CLOUD_DAY.lit, daylight);
     let shade = blend(CLOUD_NIGHT.shade, CLOUD_DAY.shade, daylight);
-    lit = blend(blend(lit, CLOUD_DUSK.lit, dusk * 0.75), shade, heavy * 0.7);
-    shade = blend(blend(shade, CLOUD_DUSK.shade, dusk * 0.6), [38, 46, 74], heavy * 0.55 * (0.4 + 0.6 * daylight));
+    // A closed sky is one soft grey: it hides both the sunset and the edges of the clouds.
+    const glow = dusk * (1 - 0.72 * grey);
+    const flat = blend(blend(GREY_NIGHT.horizon, GREY_DAY.horizon, daylight), zenith, 0.35);
+    lit = blend(blend(blend(lit, CLOUD_DUSK.lit, glow * 0.75), shade, heavy * 0.7), flat, grey * 0.62);
+    shade = blend(blend(blend(shade, CLOUD_DUSK.shade, glow * 0.6), [38, 46, 74], heavy * 0.55 * (0.4 + 0.6 * daylight)), flat, grey * 0.5 * (1 - heavy * 0.6));
     // The noise gathers around one half: this threshold leaves about the right share of sky covered.
     const edge = 0.76 - 0.52 * clouds;
     const opacity = clouds < 0.03 ? 0 : 1;

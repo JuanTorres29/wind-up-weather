@@ -25,14 +25,14 @@ export function Voices({ strip, day, unit }: Props) {
         Twenty-four hours are eight bars of a waltz: one hour is one beat, and one turn of the crank is three hours.
         Each kind of weather has its own teeth on the comb.
       </p>
-      <Row title="Temperature is the melody" voices={['temperature', 'midnight']} strip={strip} day={day} pen
+      <Row title="Temperature is the melody" voices={['temperature']} strip={strip} day={day} pen
         text={`One tooth up is ${step} °${unit} warmer. The pen line is the thermometer, and every note is the best-sounding one within a tooth of it. What is usual for that week of the year sits in the middle, so a cold day sounds low and a warm one high.`} />
       <Row title="Wind and clouds are the left hand" voices={['wind']} strip={strip} day={day}
         text={`In still air it plays one note every three hours. Rustling leaves add one on every hour, moving branches add two, and in a gale it never rests${busiest >= 3 ? ', as here' : ''}. Clouds choose the chords: major under a clear sky, their relative minor under a grey one. ${skies}`} />
       <Row title="Rain and snow fall on the highest teeth" voices={['rain', 'snow']} strip={strip} day={day} empty="No rain or snow that day, so the highest teeth rest."
         text="A drizzle is one drop in an hour and a cloudburst is six, never quite in time. Snow comes down in pairs, exactly on the beat." />
       <Row title="The sun runs up and down" voices={['sunrise', 'sunset']} strip={strip} day={day} empty="That day the sun did not cross the horizon, so nothing runs up or down."
-        text={sun ? `Five notes climb when the sun comes over the horizon and go back down when it leaves${day.sunrise[0] !== undefined && day.sunset[0] !== undefined ? `: here at ${clockAt(day, day.sunrise[0])} and at ${clockAt(day, day.sunset[0])}` : ''}.` : ''} />
+        text={sun ? `A run of notes climbs when the sun comes over the horizon and comes back down when it leaves${day.sunrise[0] !== undefined && day.sunset[0] !== undefined ? `: here at ${clockAt(day, day.sunrise[0])} and at ${clockAt(day, day.sunset[0])}` : ''}.` : ''} />
     </section>
   );
 }
@@ -46,7 +46,11 @@ function Row({ title, text, voices, strip, day, pen, empty }: RowProps) {
   const [on, setOn] = useState(false);
   const { box } = strip;
   const wanted = voices.join();
-  const holes = useMemo(() => strip.holes.filter((hole) => wanted.split(',').includes(hole.voice)), [strip, wanted]);
+  const holes = useMemo(() => strip.holes.filter((hole) => {
+    // The last chord belongs half to the melody and half to the left hand.
+    const voice = hole.voice === 'midnight' ? (box.bands.temperature.includes(hole.line) ? 'temperature' : 'wind') : hole.voice;
+    return wanted.split(',').includes(voice);
+  }), [strip, box, wanted]);
   const live = useRef({ width, box });
   live.current = { width, box };
 

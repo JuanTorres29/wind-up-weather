@@ -104,20 +104,18 @@ export function App() {
   return (
     <>
       <header className="top">
-        <div>
-          <h1>Wind-Up Weather</h1>
-          <p>Any day since 1940, as a paper strip for a hand-cranked music box.</p>
-        </div>
+        <h1>Wind-Up Weather</h1>
         <fieldset className="units">
           <legend className="hidden">Temperature</legend>
           {(['C', 'F'] as const).map((option) => (
             <label key={option}><input type="radio" name="unit" checked={unit === option} onChange={() => setUnit(option)} /><span>°{option}</span></label>
           ))}
         </fieldset>
+        <p className="top-line">Any day since 1940, as a paper strip for a hand-cranked music box.</p>
         <DayForm shown={request} busy={busy} problem={problem} onPunch={punch} onProblem={setProblem} />
       </header>
       <main>
-        <Machine strip={strip} day={day} unit={unit} note={request.note} />
+        <Machine strip={strip} day={day} unit={unit} note={request.note} link={day ? toLink(request, box) : MOON} onOwnDay={() => document.querySelector<HTMLInputElement>('.ask input')?.focus()} />
         {day && <Voices strip={strip} day={day} unit={unit} />}
         <Days days={DAYS} shown={day} />
         {day && <Make strip={strip} day={day} box={box} onBox={fit} rest={rest} onRest={setRest} note={request.note} onNote={write} />}

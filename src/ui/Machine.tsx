@@ -15,9 +15,12 @@ interface Props {
   day: Day | null;
   unit: Unit;
   note: string;
+  /** The address of this day, from the # on. */
+  link: string;
+  onOwnDay(): void;
 }
 
-export function Machine({ strip, day, unit, note }: Props) {
+export function Machine({ strip, day, unit, note, link, onOwnDay }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const belt = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
@@ -27,13 +30,14 @@ export function Machine({ strip, day, unit, note }: Props) {
   const [hour, setHour] = useState(0);
   const [auto, setAuto] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const width = useWidth(stage);
-  const tall = useTall(820);
-  const mm = width === 0 ? 0 : width < 640 ? 3 : Math.max(3.6, Math.min(tall ? 5.2 : 4.5, width / 300));
+  const tall = useTall(830);
+  const mm = width === 0 ? 0 : width < 640 ? 3 : Math.max(3.6, Math.min(tall ? 5.2 : 4, width / 300));
   const slotPx = strip.slot * mm;
   const tip = Math.round(width * (width < 640 ? 0.3 : 0.32));
-  const pad = width < 640 ? 26 : 34;
+  const pad = width < 640 || !tall ? 26 : 34;
   const height = Math.round(70 * mm + 2 * pad);
 
   // The clockwork calls these many times a second, so they go around React.
@@ -96,6 +100,16 @@ export function Machine({ strip, day, unit, note }: Props) {
     movement.play();
   };
 
+  const share = async () => {
+    const url = new URL(link, window.location.href).href;
+    try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) await navigator.share({ title: document.title, url });
+      else await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch { /* Closing the share sheet is not a problem. */ }
+  };
+
   // The crank follows the angle of the finger around its hub; the strip follows its distance.
   const grip = useRef<{ id: number; last: number; kind: 'crank' | 'strip' } | null>(null);
   const angle = (event: PointerEvent) => {
@@ -146,6 +160,9 @@ export function Machine({ strip, day, unit, note }: Props) {
   };
 
   const now = day ? reading(day, hour, unit) : { when: 'The Sea of Tranquility.', temperature: 'No air, no weather, no tune.', sky: '' };
+  const over = hour === 24;
+  // The words written for somebody are the last thing out of the box.
+  if (over && note) now.sky = note;
   const place = { '--tip': `${tip}px`, '--sky': `${height}px` } as CSSProperties;
 
   return (
@@ -171,9 +188,14 @@ export function Machine({ strip, day, unit, note }: Props) {
         <div className="told">
           <p className="reading">{now.when} {now.temperature} {now.sky}</p>
           <div className="told-row">
-            <button type="button" className="button" onClick={toggle}>{auto ? 'Stop' : 'Play it for me'}</button>
-            <p className="hint">{touched ? (day ? summary(day, unit) : 'Three people were a long way from any weather that day.') : 'Or drag the red knob around, like on a real one.'}</p>
+            <button type="button" className="button button-main" onClick={toggle}>{auto ? 'Stop' : 'Play it for me'}</button>
+            <button type="button" className="button" onClick={share}>{copied ? 'Link copied' : 'Share this day'}</button>
           </div>
+          <p className="hint">
+            {over ? <button type="button" className="textual" onClick={onOwnDay}>Now try the day you were born</button>
+              : !touched ? 'Or drag the red knob around, like on a real one.'
+                : day ? summary(day, unit) : 'Three people were a long way from any weather that day.'}
+          </p>
         </div>
       </div>
     </section>

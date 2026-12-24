@@ -24,17 +24,28 @@ export const Paper = memo(function Paper({ strip, day, mm, unit, note }: Props) 
   const hour = SLOTS_PER_HOUR * slot;
   const length = LEAD + 24 * hour + TAIL;
   const px = (value: number) => value / mm;
+  const wide = mm >= 4;
   const x = (hours: number) => LEAD + hours * hour;
   const radius = box.hole / 2;
   const band = box.bands.temperature;
   const top = lineY(box, Math.min(...band)) - box.pitch / 2;
   const bottom = lineY(box, Math.max(...band)) + box.pitch / 2;
-  const middle = (lines: number[]) => lineY(box, (Math.min(...lines) + Math.max(...lines)) / 2) + px(4.5);
+  // Each band carries its name, at the first place near midnight where no hole would cut a letter.
+  const letters = px(wide ? 14 : 12);
+  const names = ([['rain', box.bands.rain], ['temperature', band], ['wind', box.bands.wind]] as const).map(([name, lines]) => {
+    const y = lineY(box, (Math.min(...lines) + Math.max(...lines)) / 2);
+    const room = name.length * letters * 0.56;
+    const free = (left: number) => holes.every((hole) => {
+      const at = LEAD + hole.slot * slot;
+      return at < left - radius || at > left + room + radius || Math.abs(lineY(box, hole.line) - y) > letters * 0.42 + radius;
+    });
+    const tries = [0, 1, 2, 4, 5, 6, 7].map((hours) => x(hours) + px(wide ? 14 : 8));
+    return { name, x: tries.find(free) ?? tries[0]!, y: y + letters * 0.33 };
+  });
   // The scale is printed again every six hours, as on the paper of a recording thermometer.
   const scales = [3, 9, 15, 21];
   // As many degrees as fit without touching.
   const every = Math.ceil(px(13) / box.pitch);
-  const wide = mm >= 4;
   const sun = day ? [
     ...day.sunrise.map((at) => ({ at, text: `sunrise ${clockAt(day, at)}` })),
     ...day.sunset.map((at) => ({ at, text: `sunset ${clockAt(day, at)}` })),
@@ -65,10 +76,8 @@ export const Paper = memo(function Paper({ strip, day, mm, unit, note }: Props) 
           )) : null))}
         </g>
         {day && (
-          <g className="paper-names" fontSize={px(wide ? 14 : 12)} strokeWidth={px(4)}>
-            <text x={LEAD + px(wide ? 14 : 10)} y={middle(box.bands.rain)}>rain</text>
-            <text x={LEAD + px(wide ? 14 : 10)} y={middle(band)}>temperature</text>
-            <text x={LEAD + px(wide ? 14 : 10)} y={middle(box.bands.wind)}>wind</text>
+          <g className="paper-names" fontSize={letters} strokeWidth={px(4)}>
+            {names.map((item) => <text key={item.name} x={item.x} y={item.y}>{item.name}</text>)}
           </g>
         )}
         <g className="paper-title" transform={`translate(${x(24) + 5 * slot + px(wide ? 28 : 18)} ${box.width / 2})`}>
