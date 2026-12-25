@@ -3,5 +3,6 @@ dist/
 *.log
 .DS_Store
 
-# Local tooling
+# Local tooling. The AWS Amplify skill comes back with: npx skills install
 .claude/
+.agents/
