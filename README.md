@@ -65,7 +65,7 @@ npm test
 
 ### Put it on AWS Amplify
 
-Built with the [AWS Agent Toolkit](https://github.com/aws/agent-toolkit-for-aws) and its AWS Amplify skill. `amplify.jsonc` says what to install, build and serve, so with a recent AWS CLI:
+`amplify.jsonc` says what to install, build and serve, so with a recent AWS CLI:
 
 ```
 aws login
@@ -79,6 +79,16 @@ The first deploy goes to a preview address, the second to the public one. It run
 ```
 aws amplifygen3 logs-config edit -e production --access-log-cwl-sampling-rate 0 --firewall-log-cwl-sampling-rate 0
 ```
+
+### The AWS Amplify skill
+
+This was built with the AWS Amplify skill of the [AWS Agent Toolkit](https://github.com/aws/agent-toolkit-for-aws), installed before the first line of code. [`skills-lock.json`](skills-lock.json) pins the copy that was used, with its commit and its hash. To get the same one:
+
+```
+npx skills install
+```
+
+Three things here come straight from it: Amplify Gen 3 with `amplify.jsonc` as the only file it needs, a preview address to try every version before the public one, and the warning that this file cannot set response headers. That is why the content security policy is written into the page when it builds, in `vite.config.ts`.
 
 ## Limits
 
