@@ -2,6 +2,8 @@
 
 Pick a place and a day since 1940. The weather of those 24 hours becomes a paper strip for a hand-cranked music box. Turn the crank on the page, or print the strip, punch it and turn a real one.
 
+**[wind-up-weather.amplify.app](https://wind-up-weather.amplify.app)**
+
 ![The page: a paper strip with holes lies on the sky of that day and passes under a steel comb, turned by a crank with a red knob](docs/page.png)
 
 ## What you hear
@@ -69,6 +71,13 @@ Built with the [AWS Agent Toolkit](https://github.com/aws/agent-toolkit-for-aws)
 aws login
 aws amplifygen3 create --name wind-up-weather
 aws amplifygen3 deploy
+aws amplifygen3 deploy -e production
+```
+
+The first deploy goes to a preview address, the second to the public one. It runs on the free Basic plan, which pauses instead of charging, and a build takes about four seconds. Request logs are the one thing here that AWS can bill apart from the plan, past 5 GB a month, so they are off:
+
+```
+aws amplifygen3 logs-config edit -e production --access-log-cwl-sampling-rate 0 --firewall-log-cwl-sampling-rate 0
 ```
 
 ## Limits
